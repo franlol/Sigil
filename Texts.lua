@@ -147,21 +147,28 @@ function H.UnitColor(u)
     return ns.ReactionRGB(R(UnitReaction(u, "player")))
 end
 
--- Color of the level by difficulty for the player, as the target frame does:
--- the game's difficulty for attackable units, gold for the rest
+-- Color of the level by difficulty for the player, with the same rule and
+-- colors as the nameplate level: level difference against the quest trivial
+-- range for attackable units, the non-attackable color for the rest
+local function LevelDiffColor(diff)
+    if diff < -C_QuestLog.GetTrivialRange() then return TRIVIAL_DIFFICULTY_COLOR end
+    if diff <= -3 then return EASY_DIFFICULTY_COLOR end
+    if diff <= 2 then return FAIR_DIFFICULTY_COLOR end
+    if diff <= 4 then return DIFFICULT_DIFFICULTY_COLOR end
+    return IMPOSSIBLE_DIFFICULTY_COLOR
+end
+
 function H.DifficultyColor(u)
     local f = ns.Fake(u)
     local l = f and f.level or UnitEffectiveLevel(u)
-    if S(l) or not l or l <= 0 then return 1, 0.1, 0.1 end
-    if f then
-        local c = GetCreatureDifficultyColor and GetCreatureDifficultyColor(l)
-        if c then return c.r, c.g, c.b end
-    elseif R(UnitCanAttack("player", u)) and GetDifficultyColor
-        and C_PlayerInfo and C_PlayerInfo.GetContentDifficultyCreatureForPlayer then
-        local c = GetDifficultyColor(C_PlayerInfo.GetContentDifficultyCreatureForPlayer(u))
-        if c then return c.r, c.g, c.b end
-    end
-    return 1, 0.82, 0
+    local fp = f and ns.Fake("player")
+    local p = fp and fp.level or UnitEffectiveLevel("player")
+    if S(l) or S(p) or not l or l <= 0 then return IMPOSSIBLE_DIFFICULTY_COLOR:GetRGB() end
+    local attackable
+    if f then attackable = f.reaction ~= nil and f.reaction <= 4 and not f.player
+    else attackable = R(UnitCanAttack("player", u)) end
+    if not attackable then return UNIT_LEVEL_NON_ATTACKABLE:GetRGB() end
+    return LevelDiffColor(l - p):GetRGB()
 end
 
 function H.HP(u)
