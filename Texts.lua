@@ -147,14 +147,18 @@ function H.UnitColor(u)
     return ns.ReactionRGB(R(UnitReaction(u, "player")))
 end
 
--- Color of the level by difficulty compared with the player
+-- Color of the level by difficulty for the player, as the target frame does:
+-- the game's difficulty for attackable units, gold for the rest
 function H.DifficultyColor(u)
     local f = ns.Fake(u)
     local l = f and f.level or UnitEffectiveLevel(u)
     if S(l) or not l or l <= 0 then return 1, 0.1, 0.1 end
-    local fn = GetCreatureDifficultyColor or GetQuestDifficultyColor
-    if fn then
-        local c = fn(l)
+    if f then
+        local c = GetCreatureDifficultyColor and GetCreatureDifficultyColor(l)
+        if c then return c.r, c.g, c.b end
+    elseif R(UnitCanAttack("player", u)) and GetDifficultyColor
+        and C_PlayerInfo and C_PlayerInfo.GetContentDifficultyCreatureForPlayer then
+        local c = GetDifficultyColor(C_PlayerInfo.GetContentDifficultyCreatureForPlayer(u))
         if c then return c.r, c.g, c.b end
     end
     return 1, 0.82, 0
