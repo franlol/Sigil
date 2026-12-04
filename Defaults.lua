@@ -506,6 +506,44 @@ P_.player.range = {
     },
     textStyle = Txt(0), textPos = { point = "CENTER", relPoint = "CENTER", x = 0, y = 9 },
 }
+-- hunters: Summon Hawk timers (Hawks.lua), one place per hawk.
+-- shows: "bars" | "icons"; barIcon: the icon beside each bar ("LEFT" |
+-- "RIGHT" | "none"); grow: where the second place goes; showEmpty: places
+-- without a hawk stay, at emptyAlpha; hideBlizzard: hides the game's hawk
+-- icons (its totem bar); colors: one per place; textPos: per shows
+P_.player.hawks = {
+    enabled = true, shows = "bars", barIcon = "LEFT", grow = "DOWN", gap = 2,
+    showEmpty = false, emptyAlpha = 0.35, hideBlizzard = true,
+    point = "TOPLEFT", relPoint = "BOTTOMLEFT", x = 0, y = -40, width = 0, height = 16, iconSize = 30,
+    fillUp = false, swipe = true,
+    style = Bar("auto", { spark = true }),
+    colors = { { r = 1, g = 0.6, b = 0.15 }, { r = 0.3, g = 0.6, b = 1 } },
+    text = true, timeFmt = ns.TimeFormat({ style = "seconds", decimals = 3, warnBelow = 3 }), textStyle = Txt(0),
+    textPos = {
+        bars = { point = "RIGHT", relPoint = "RIGHT", x = -3, y = 0 },
+        icons = { point = "CENTER", relPoint = "CENTER", x = 0, y = 0 },
+    },
+}
+-- shamans: totem timers (TotemTimers.lua), one place per totem slot (fire,
+-- earth, water, air). Same settings as the hawk timers, plus the totem's
+-- name on the bars; colors: one per slot; width 0: fit the frame
+P_.player.totemTimers = {
+    enabled = true, shows = "icons", barIcon = "LEFT", grow = "RIGHT", gap = 2,
+    showEmpty = true, emptyAlpha = 0.35, hideBlizzard = true,
+    point = "TOPLEFT", relPoint = "BOTTOMLEFT", x = 0, y = -40, width = 0, height = 16, iconSize = 30,
+    fillUp = false, swipe = true,
+    style = Bar("auto", { spark = true }),
+    colors = {
+        { r = 1, g = 0.4, b = 0.15 }, { r = 0.55, g = 0.75, b = 0.25 },
+        { r = 0.25, g = 0.6, b = 1 }, { r = 0.75, g = 0.85, b = 1 },
+    },
+    name = true, nameStyle = Txt(0), namePos = { point = "LEFT", relPoint = "LEFT", x = 3, y = 0 },
+    text = true, timeFmt = ns.TimeFormat({ decimals = 3, warnBelow = 5 }), textStyle = Txt(0),
+    textPos = {
+        bars = { point = "RIGHT", relPoint = "RIGHT", x = -3, y = 0 },
+        icons = { point = "CENTER", relPoint = "CENTER", x = 0, y = 0 },
+    },
+}
 P_.target.combatText = CombatText(true, "RIGHT", -8)
 P_.target.threatBar = SmallBar(false, "BOTTOMLEFT", "TOPLEFT", 22, 8, nil, true)
 

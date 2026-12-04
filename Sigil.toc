@@ -36,6 +36,8 @@ Threat.lua
 ComboPoints.lua
 Experience.lua
 Totems.lua
+Hawks.lua
+TotemTimers.lua
 AltMana.lua
 CombatText.lua
 GCD.lua

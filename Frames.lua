@@ -285,6 +285,8 @@ function ns.UpdateAll(f)
     ns.UpdateExperience(f)
     ns.UpdateAltMana(f)
     ns.UpdateTotems(f)
+    ns.UpdateHawks(f)
+    ns.UpdateTotemTimers(f)
     ns.UpdateGCD(f)
     ns.UpdateSwing(f)
     ns.UpdateRange(f)
@@ -732,6 +734,8 @@ function ns.LayoutParts(f)
     ns.LayoutGCD(f)
     ns.LayoutSwing(f)
     ns.LayoutRange(f)
+    ns.LayoutHawks(f)
+    ns.LayoutTotemTimers(f)
     RegisterEvents(f)
 end
 
@@ -848,7 +852,7 @@ end
 local function PieceTab(key)
     if key == "castbar" then return "castbar" end
     if key == "health" or key == "power" then return "bars" end
-    if key == "combo" or key == "altMana" or key == "totems" or key == "range" then return "class" end
+    if key == "combo" or key == "altMana" or key == "totems" or key == "range" or key == "hawks" or key == "totemTimers" then return "class" end
     if key:match("^aura%d") then return "auras" end
     if key:match("^icon:") then return "icons" end
     if key == "portrait" then return "frame" end

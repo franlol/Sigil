@@ -15,7 +15,10 @@ of target, focus, pet and party.
   threat, combo points, experience / reputation, druid mana, totems, combat
   text and status icons.
 - **Hunters**: Auto Shot aiming zone, Multi-Shot on the cast bar and a range
-  indicator (melee, dead zone, ranged, too far).
+  indicator (melee, dead zone, ranged, too far), and Summon Hawk timers (bars
+  or icons, one per hawk, in combat too).
+- **Shamans**: totem timers (bars or icons, one per element, with the totem's
+  icon, name and time left, in combat too).
 - **Changes apply in combat** where the game allows it.
 - **Fading** by range, combat, phase or hostility.
 - **Move anything**: unlock and drag every frame and piece, with a grid and

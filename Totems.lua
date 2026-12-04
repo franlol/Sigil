@@ -9,10 +9,20 @@
 local _, ns = ...
 local L = ns.L
 
+-- Sigil's hawk or totem timers can hide it (they show the same slots)
+local hidden = CreateFrame("Frame")
+hidden:Hide()
+
 function ns.LayoutTotems(f)
     local c = f.cfg.totems
     local tf = TotemFrame
     if not c or not tf or f.unit ~= "player" then return end
+    tf.sigilHome = tf.sigilHome or tf:GetParent()
+    if ns.HawksHideBlizzard(f) or ns.TotemTimersHideBlizzard(f) then
+        tf:SetParent(hidden)
+        return
+    end
+    if tf:GetParent() == hidden then tf:SetParent(tf.sigilHome) end
     if not c.enabled then
         -- left where the game put it (it comes back to its place after /reload)
         return
@@ -34,7 +44,7 @@ function ns.UpdateTotems(f)
     local s = f.totemSample
     local _, class = UnitClass("player")
     -- shamans only
-    if not (ns.testMode and c and c.enabled and class == "SHAMAN") then
+    if not (ns.testMode and c and c.enabled and class == "SHAMAN") or ns.TotemTimersHideBlizzard(f) then
         if s then s:Hide() end
         return
     end

@@ -1673,16 +1673,155 @@ function Tabs.class(page, unit)
         card = page:Add(2, UI.Card(page.content, L["Range text"]))
         PositionRows(card, function() return RG().textPos end, apply, { text = true, enableIf = RTextOn })
         TextRows(card, function() return RG().textStyle end, apply, { auto = true, enableIf = RTextOn })
+
+        -- Summon Hawk: a place per hawk; what it shows and where, the bars,
+        -- the icons and the time text in their own cards
+        local function HK() return U(unit).hawks end
+        local function HawkOn() return HK().enabled end
+        local function HawkBars() return HawkOn() and HK().shows == "bars" end
+        local function HawkIcons() return HawkOn() and HK().shows == "icons" end
+        local function HawkIcon() return HawkOn() and (HK().shows == "icons" or HK().barIcon ~= "none") end
+        local function HawkText() return HawkOn() and HK().text end
+        page:AddSection(L["Summon Hawk"], { accent = true })
+        card = page:Add(1, UI.Card(page.content, L["Summon Hawk"], L["A timer for each hawk out, two at most."]))
+        g, s = Bind(unit, "hawks", "enabled")
+        card:Add(UI.Check(card, L["Show hawk timers"], g, s))
+        g, s = Bind(unit, "hawks", "shows")
+        card:Add(UI.Segmented(card, L["Shows"], { { "bars", L["Bars"] }, { "icons", L["Icons"] } }, g, s,
+            { enableIf = HawkOn }))
+        g, s = Bind(unit, "hawks", "grow")
+        card:Add(UI.Dropdown(card, L["Second hawk"], {
+            { "DOWN", L["Below"] }, { "UP", L["Above"] }, { "RIGHT", L["Right"] }, { "LEFT", L["Left"] },
+        }, g, s, { enableIf = HawkOn }))
+        g, s = Bind(unit, "hawks", "gap")
+        card:Add(UI.Slider(card, L["Gap"], 0, 20, 1, g, s, { format = Px, enableIf = HawkOn }))
+        g, s = Bind(unit, "hawks", "showEmpty")
+        card:Add(UI.Check(card, L["Show empty places"], g, s, { enableIf = HawkOn }))
+        g, s = Bind(unit, "hawks", "emptyAlpha")
+        card:Add(UI.Slider(card, L["Empty place opacity"], 0, 1, 0.05, g, s, { format = UI.pct,
+            enableIf = function() return HawkOn() and HK().showEmpty end }))
+        g, s = Bind(unit, "hawks", "hideBlizzard")
+        card:Add(UI.Check(card, L["Hide the game's hawk icons"], g, s, { enableIf = HawkOn }))
+        PositionRows(card, HK, apply, { unit = unit, pieceLabel = L["Point of the hawks"], enableIf = HawkOn })
+
+        card = page:Add(1, UI.Card(page.content, L["Hawk bars"]))
+        g, s = Bind(unit, "hawks", "width")
+        card:Add(UI.Slider(card, L["Width"], 0, 500, 1, g, s, { enableIf = HawkBars,
+            format = function(v) return v == 0 and L["Same as frame"] or Px(v) end }))
+        g, s = Bind(unit, "hawks", "height")
+        card:Add(UI.Slider(card, L["Height"], 4, 40, 1, g, s, { format = Px, enableIf = HawkBars }))
+        g, s = Bind(unit, "hawks", "barIcon")
+        card:Add(UI.Segmented(card, L["Icon"], { { "LEFT", L["Left"] }, { "RIGHT", L["Right"] }, { "none", L["None"] } },
+            g, s, { enableIf = HawkBars }))
+        g, s = Bind(unit, "hawks", "fillUp")
+        card:Add(UI.Check(card, L["Fill up"], g, s, { enableIf = HawkBars,
+            tip = L["The bar fills while the hawk is out, instead of emptying."] }))
+
+        BarCard(page, 2, L["Hawk bar look"], function() return HK().style end, apply, { box = true, enableIf = HawkOn,
+            colors = function(c)
+                for i, label in ipairs({ L["First hawk"], L["Second hawk"] }) do
+                    c:Add(UI.Swatch(c, label, function() return HK().colors[i] end, apply, { enableIf = HawkBars }))
+                end
+            end })
+
+        card = page:Add(2, UI.Card(page.content, L["Hawk icons"]))
+        g, s = Bind(unit, "hawks", "iconSize")
+        card:Add(UI.Slider(card, L["Icon size"], 12, 64, 1, g, s, { format = Px, enableIf = HawkIcons }))
+        g, s = Bind(unit, "hawks", "swipe")
+        card:Add(UI.Check(card, L["Cooldown swipe"], g, s, { enableIf = HawkIcon }))
+
+        card = page:Add(2, UI.Card(page.content, L["Hawk time"]))
+        g, s = Bind(unit, "hawks", "text")
+        card:Add(UI.Check(card, L["Show time left"], g, s, { enableIf = HawkOn }))
+        TimeRows(card, function() return HK().timeFmt end, apply,
+            { style = true, decimals = true, warn = true, enableIf = HawkText })
+        PositionRows(card, function() return HK().textPos[HK().shows] end, apply, { text = true, enableIf = HawkText })
+        TextRows(card, function() return HK().textStyle end, apply, { auto = true, enableIf = HawkText })
     end
 
     if unit == "player" and class == "SHAMAN" then
-        local function TOn() return U(unit).totems.enabled end
+        local function TT() return U(unit).totemTimers end
+        -- the game's bar is hidden while the totem timers replace it
+        local function Shown() return not (TT().enabled and TT().hideBlizzard) end
+        local function TOn() return U(unit).totems.enabled and Shown() end
+        page:AddSection(L["Totems"], { accent = true })
         card = page:Add(1, UI.Card(page.content, L["Totems"], L["The game's totem bar, moved under your frame."]))
         g, s = Bind(unit, "totems", "enabled")
-        card:Add(UI.Check(card, L["Move the totem bar"], g, s, { tip = L["Turning it off brings it back after /reload."] }))
+        card:Add(UI.Check(card, L["Move the totem bar"], g, s, { tip = L["Turning it off brings it back after /reload."],
+            enableIf = Shown }))
         g, s = Bind(unit, "totems", "scale")
         card:Add(UI.Slider(card, L["Scale"], 0.5, 2, 0.05, g, s, { format = UI.pct, enableIf = TOn }))
         PositionRows(card, function() return U(unit).totems end, apply, { unit = unit, pieceLabel = L["Point of the totems"], enableIf = TOn })
+
+        -- Totem timers: a place per totem slot; what it shows and where, the
+        -- bars, the icons, the name and the time text in their own cards
+        local function TTOn() return TT().enabled end
+        local function TTBars() return TTOn() and TT().shows == "bars" end
+        local function TTIcons() return TTOn() and TT().shows == "icons" end
+        local function TTIcon() return TTOn() and (TT().shows == "icons" or TT().barIcon ~= "none") end
+        local function TTName() return TTBars() and TT().name end
+        local function TTText() return TTOn() and TT().text end
+        page:AddSection(L["Totem timers"], { accent = true })
+        card = page:Add(1, UI.Card(page.content, L["Totem timers"], L["A timer for each totem out, one place per element."]))
+        g, s = Bind(unit, "totemTimers", "enabled")
+        card:Add(UI.Check(card, L["Show totem timers"], g, s))
+        g, s = Bind(unit, "totemTimers", "shows")
+        card:Add(UI.Segmented(card, L["Shows"], { { "bars", L["Bars"] }, { "icons", L["Icons"] } }, g, s,
+            { enableIf = TTOn }))
+        g, s = Bind(unit, "totemTimers", "grow")
+        card:Add(UI.Dropdown(card, L["Grow"], {
+            { "RIGHT", L["Right"] }, { "LEFT", L["Left"] }, { "DOWN", L["Below"] }, { "UP", L["Above"] },
+        }, g, s, { enableIf = TTOn }))
+        g, s = Bind(unit, "totemTimers", "gap")
+        card:Add(UI.Slider(card, L["Gap"], 0, 20, 1, g, s, { format = Px, enableIf = TTOn }))
+        g, s = Bind(unit, "totemTimers", "showEmpty")
+        card:Add(UI.Check(card, L["Show empty places"], g, s, { enableIf = TTOn }))
+        g, s = Bind(unit, "totemTimers", "emptyAlpha")
+        card:Add(UI.Slider(card, L["Empty place opacity"], 0, 1, 0.05, g, s, { format = UI.pct,
+            enableIf = function() return TTOn() and TT().showEmpty end }))
+        g, s = Bind(unit, "totemTimers", "hideBlizzard")
+        card:Add(UI.Check(card, L["Hide the game's totem bar"], g, s, { enableIf = TTOn }))
+        PositionRows(card, TT, apply, { unit = unit, pieceLabel = L["Point of the totems"], enableIf = TTOn })
+
+        card = page:Add(1, UI.Card(page.content, L["Totem bars"]))
+        g, s = Bind(unit, "totemTimers", "width")
+        card:Add(UI.Slider(card, L["Width"], 0, 500, 1, g, s, { enableIf = TTBars,
+            format = function(v) return v == 0 and L["Fit the frame"] or Px(v) end }))
+        g, s = Bind(unit, "totemTimers", "height")
+        card:Add(UI.Slider(card, L["Height"], 4, 40, 1, g, s, { format = Px, enableIf = TTBars }))
+        g, s = Bind(unit, "totemTimers", "barIcon")
+        card:Add(UI.Segmented(card, L["Icon"], { { "LEFT", L["Left"] }, { "RIGHT", L["Right"] }, { "none", L["None"] } },
+            g, s, { enableIf = TTBars }))
+        g, s = Bind(unit, "totemTimers", "fillUp")
+        card:Add(UI.Check(card, L["Fill up"], g, s, { enableIf = TTBars,
+            tip = L["The bar fills while the totem is out, instead of emptying."] }))
+
+        BarCard(page, 2, L["Totem bar look"], function() return TT().style end, apply, { box = true, enableIf = TTOn,
+            colors = function(c)
+                for i, label in ipairs({ L["Fire"], L["Earth"], L["Water"], L["Air"] }) do
+                    c:Add(UI.Swatch(c, label, function() return TT().colors[i] end, apply, { enableIf = TTBars }))
+                end
+            end })
+
+        card = page:Add(2, UI.Card(page.content, L["Totem icons"]))
+        g, s = Bind(unit, "totemTimers", "iconSize")
+        card:Add(UI.Slider(card, L["Icon size"], 12, 64, 1, g, s, { format = Px, enableIf = TTIcons }))
+        g, s = Bind(unit, "totemTimers", "swipe")
+        card:Add(UI.Check(card, L["Cooldown swipe"], g, s, { enableIf = TTIcon }))
+
+        card = page:Add(1, UI.Card(page.content, L["Totem name"]))
+        g, s = Bind(unit, "totemTimers", "name")
+        card:Add(UI.Check(card, L["Show the totem's name"], g, s, { enableIf = TTBars }))
+        PositionRows(card, function() return TT().namePos end, apply, { text = true, enableIf = TTName })
+        TextRows(card, function() return TT().nameStyle end, apply, { auto = true, enableIf = TTName })
+
+        card = page:Add(2, UI.Card(page.content, L["Totem time"]))
+        g, s = Bind(unit, "totemTimers", "text")
+        card:Add(UI.Check(card, L["Show time left"], g, s, { enableIf = TTOn }))
+        TimeRows(card, function() return TT().timeFmt end, apply,
+            { style = true, decimals = true, warn = true, enableIf = TTText })
+        PositionRows(card, function() return TT().textPos[TT().shows] end, apply, { text = true, enableIf = TTText })
+        TextRows(card, function() return TT().textStyle end, apply, { auto = true, enableIf = TTText })
     end
 end
 
