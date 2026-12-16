@@ -15,6 +15,7 @@ local UI = ns.UI
 local C = UI.theme
 
 local win               -- the options window (built on first open)
+local Build             -- builds it (below)
 
 local UNIT_NAMES = {
     player = "Player", target = "Target", targettarget = "Target of target",
@@ -2049,11 +2050,14 @@ local function GeneralPage(container)
         language = {
             get = function() return ns.db.language or "enUS" end,
             set = function(v)
+                if v == ns.language then return end
                 ns.db.language = v
                 ns.SetLanguage(v)
+                -- the frames' texts (movers, states) and the window, in the new language
+                ns.ApplyAll()
+                UI.Rebuild(win, Build)
             end,
         },
-        rows = function(c) c:Add(UI.Note(c, L["Type /reload to translate everything."])) end,
     })
 
     card = page:Add(2, UI.Card(page.content, L["Tools"]))
@@ -2092,7 +2096,7 @@ end
 -------------------------------------------------------------------------------
 -- Window
 -------------------------------------------------------------------------------
-local function Build()
+function Build()
     win = UI.Window({ name = "SigilOptions", title = "Sigil", version = ns.version,
         logo = "Interface\\AddOns\\Sigil\\Media\\Icon" })
 
@@ -2125,6 +2129,7 @@ local function Build()
     events:SetScript("OnEvent", function() if win:IsShown() then UI.OnRefresh() end end)
 
     win:Select("general")
+    return win
 end
 
 function ns.ToggleOptions()

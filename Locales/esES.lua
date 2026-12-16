@@ -218,7 +218,6 @@ ns.translations.esES = {
     ["Smooth bars"] = "Barras suaves",
     ["Health and power bars slide instead of jumping (only if the game supports it)."] = "Las barras de vida y poder se deslizan en vez de saltar (solo si el juego lo admite).",
     ["Language"] = "Idioma",
-    ["Type /reload to translate everything."] = "Escribe /reload para traducirlo todo.",
     ["Tools"] = "Herramientas",
     ["Commands: /sigil (this window), /sigil help."] = "Comandos: /sigil (esta ventana), /sigil help.",
     ["Flat"] = "Plana",
