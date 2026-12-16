@@ -638,7 +638,6 @@ ns.translations.esES = {
 
     -- Minimap button
     ["Minimap button"] = "Botón del minimapa",
-    ["Click: options · right click: test mode · drag: move it."] = "Clic: opciones · clic derecho: modo de prueba · arrastrar: moverlo.",
     ["Click"] = "Clic",
     ["Right click"] = "Clic derecho",
     ["Drag"] = "Arrastrar",
@@ -648,4 +647,6 @@ ns.translations.esES = {
     ["Press a key"] = "Pulsa una tecla",
     ["Not bound"] = "Sin asignar",
     ["This is not a %s profile."] = "Esto no es un perfil de %s.",
+    ["Addon"] = "Addon",
+    ["Profile"] = "Perfil",
 }

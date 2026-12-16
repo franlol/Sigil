@@ -2044,14 +2044,17 @@ local function GeneralPage(container)
     g, s = GBind("smooth")
     card:Add(UI.Check(card, L["Smooth bars"], g, s, { tip = L["Health and power bars slide instead of jumping (only if the game supports it)."] }))
 
-    card = page:Add(2, UI.Card(page.content, L["Language"]))
-    card:Add(UI.Segmented(card, nil, { { "enUS", "English" }, { "esES", "Español" } },
-        function() return ns.db.language or "enUS" end,
-        function(v)
-            ns.db.language = v
-            ns.SetLanguage(v)
-        end))
-    card:Add(UI.Note(card, L["Type /reload to translate everything."]))
+    UI.AddonCard(page, 2, {
+        minimap = ns.minimapButton,
+        language = {
+            get = function() return ns.db.language or "enUS" end,
+            set = function(v)
+                ns.db.language = v
+                ns.SetLanguage(v)
+            end,
+        },
+        rows = function(c) c:Add(UI.Note(c, L["Type /reload to translate everything."])) end,
+    })
 
     card = page:Add(2, UI.Card(page.content, L["Tools"]))
     card:Add(UI.Buttons(card, {
@@ -2060,13 +2063,6 @@ local function GeneralPage(container)
         { L["Unlock frames"], function() ns.SetUnlocked(not ns.unlocked) C_Timer.After(0, Changed) end, nil,
             L["Drag the frames on screen. Lock them again when you finish."] },
     }))
-    card:Add(UI.Check(card, L["Minimap button"], function()
-        return not (ns.db.minimap and ns.db.minimap.hide)
-    end, function(v)
-        ns.db.minimap = ns.db.minimap or { minimapPos = 200 }
-        ns.db.minimap.hide = not v
-        ns.UpdateMinimapButton()
-    end, { tip = L["Click: options · right click: test mode · drag: move it."] }))
     card:Add(UI.Note(card, L["Commands: /sigil (this window), /sigil help."]))
 end
 
