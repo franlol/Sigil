@@ -212,19 +212,15 @@ local function Migrate(p)
     end
 end
 
--- The profile in use, ready: migrated and filled from the defaults
-local function Prepare()
-    Migrate(ns.P)
-    Fill(ns.P, ns.DEFAULTS)
-end
-
-local function CharKey()
-    return (UnitName("player") or "?") .. "-" .. (GetRealmName() or "?")
+-- A profile ready: migrated and filled from the defaults
+local function Prepare(p)
+    Migrate(p)
+    Fill(p, ns.DEFAULTS)
 end
 
 -------------------------------------------------------------------------------
--- Named profiles: SigilDB.profiles[name] = settings,
--- SigilDB.profileOf[character] = name of the profile it uses
+-- Named profiles (LibFlatyUI's store, ns.profiles): SigilDB.profiles[name] =
+-- settings, SigilDB.profileOf[character] = name of the profile it uses
 -------------------------------------------------------------------------------
 local function DeepCopy(t)
     if type(t) ~= "table" then return t end
@@ -234,52 +230,20 @@ local function DeepCopy(t)
 end
 ns.DeepCopy = DeepCopy
 
-local function LoadProfile()
-    local db = ns.db
-    db.profiles = db.profiles or {}
-    db.profileOf = db.profileOf or {}
-    ns.charKey = CharKey()
-    local name = db.profileOf[ns.charKey] or ns.charKey
-    if not db.profiles[name] then db.profiles[name] = {} end
-    db.profileOf[ns.charKey] = name
-    ns.profileName = name
-    ns.P = db.profiles[name]
-    Prepare()
-    ns.ResetGradient()
-end
-
--- Switches this character to another profile (created if it does not exist)
-function ns.UseProfile(name)
-    local db = ns.db
-    if not db.profiles[name] then db.profiles[name] = {} end
-    db.profileOf[ns.charKey] = name
-    ns.profileName = name
-    ns.P = db.profiles[name]
-    Prepare()
-    ns.ResetGradient()
-    ns.ApplyAll()
-end
-
--- Copies the settings of another profile into the current one
-function ns.CopyProfile(from)
-    local src = ns.db.profiles[from]
-    if not src or from == ns.profileName then return end
-    ns.ReplaceProfile(DeepCopy(src))
-end
-
-function ns.DeleteProfile(name)
-    if name == ns.profileName then return end
-    ns.db.profiles[name] = nil
-    for char, p in pairs(ns.db.profileOf) do
-        if p == name then ns.db.profileOf[char] = nil end
-    end
-end
-
-function ns.ResetProfile()
-    wipe(ns.P)
-    Prepare()
-    ns.ResetGradient()
-    ns.ApplyAll()
+-- A character starts with a profile of its own, named after it
+local function LoadProfiles()
+    ns.profiles = LibStub("LibFlatyUI-1.0").Profiles(ns.db, {
+        default = false,
+        -- the key had no surname before
+        formerKey = (UnitName("player") or "?") .. "-" .. (GetRealmName() or "?"),
+        complete = Prepare,
+        loaded = function(p, name)
+            ns.P, ns.profileName = p, name
+            ns.ResetGradient()
+        end,
+        apply = function() ns.ApplyAll() end,
+    })
+    ns.charKey = ns.profiles.key
 end
 
 -- Settings of one unit back to the defaults
@@ -291,7 +255,7 @@ end
 -- Replaces every setting of one unit (undo of a copy)
 function ns.SetUnitSettings(unit, data)
     ns.P.units[unit] = data
-    Prepare()
+    Prepare(ns.P)
     ns.ApplyUnit(unit)
 end
 
@@ -370,20 +334,8 @@ function ns.CopyUnit(from, to, sections)
     end
     Merge(picked, pick, skip)
     for k, v in pairs(picked) do dst[k] = v end
-    Prepare()
+    Prepare(ns.P)
     ns.ApplyUnit(to)
-end
-
--------------------------------------------------------------------------------
--- Import: a profile read from text (plain data, LibFlatyUI's reader)
--- replaces every setting of the profile in use
--------------------------------------------------------------------------------
-function ns.ReplaceProfile(data)
-    wipe(ns.P)
-    for k, v in pairs(data) do ns.P[k] = v end
-    Prepare()
-    ns.ResetGradient()
-    ns.ApplyAll()
 end
 
 -------------------------------------------------------------------------------
@@ -405,7 +357,7 @@ loader:SetScript("OnEvent", function(self, event, name)
         ns.SetLanguage(ns.db.language or "enUS")
     elseif event == "PLAYER_LOGIN" then
         inCombat = InCombatLockdown() and true or false
-        LoadProfile()
+        LoadProfiles()
         ns.CreateFrames()
         ns.HideBlizzard()
     elseif event == "PLAYER_REGEN_ENABLED" then
@@ -427,7 +379,7 @@ SlashCmdList.SIGIL = function(msg)
     elseif cmd == "test" or cmd == "prueba" then
         ns.SetTestMode(not ns.testMode)
     elseif cmd == "reset" then
-        ns.ResetProfile()
+        ns.profiles:Reset()
     elseif cmd == "lang" or cmd == "idioma" then
         ns.db.language = (arg == "es") and "esES" or "enUS"
         ns.SetLanguage(ns.db.language)

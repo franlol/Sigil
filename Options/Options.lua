@@ -2073,23 +2073,11 @@ end
 -------------------------------------------------------------------------------
 -- Profiles page
 -------------------------------------------------------------------------------
-local function ProfileNames()
-    local out = {}
-    for name in pairs(ns.db.profiles) do out[#out + 1] = name end
-    table.sort(out)
-    return out
-end
-
 local function ProfilesPage(container)
     local page = UI.Page(container, 2)
     UI.ProfileCards(page, {
-        names = ProfileNames,
-        current = function() return ns.profileName end,
-        use = ns.UseProfile,
-        copy = ns.CopyProfile,
-        reset = ns.ResetProfile,
-        delete = ns.DeleteProfile,
-        share = { tag = "SIGIL1", name = "Sigil", get = function() return ns.P end, set = ns.ReplaceProfile },
+        store = ns.profiles,
+        share = { tag = "SIGIL1", name = "Sigil" },
     })
 end
 
