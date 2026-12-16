@@ -264,11 +264,7 @@ end
 function ns.CopyProfile(from)
     local src = ns.db.profiles[from]
     if not src or from == ns.profileName then return end
-    wipe(ns.P)
-    for k, v in pairs(DeepCopy(src)) do ns.P[k] = v end
-    Prepare()
-    ns.ResetGradient()
-    ns.ApplyAll()
+    ns.ReplaceProfile(DeepCopy(src))
 end
 
 function ns.DeleteProfile(name)
@@ -379,53 +375,15 @@ function ns.CopyUnit(from, to, sections)
 end
 
 -------------------------------------------------------------------------------
--- Export / import: the profile as Lua text, read back without any access
--- to the game (empty environment)
+-- Import: a profile read from text (plain data, LibFlatyUI's reader)
+-- replaces every setting of the profile in use
 -------------------------------------------------------------------------------
-local function Serialize(v, out)
-    local t = type(v)
-    if t == "table" then
-        out[#out + 1] = "{"
-        local keys = {}
-        for k in pairs(v) do keys[#keys + 1] = k end
-        table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
-        for _, k in ipairs(keys) do
-            out[#out + 1] = "["
-            Serialize(k, out)
-            out[#out + 1] = "]="
-            Serialize(v[k], out)
-            out[#out + 1] = ","
-        end
-        out[#out + 1] = "}"
-    elseif t == "string" then
-        out[#out + 1] = ("%q"):format(v):gsub("\n", "n")
-    elseif t == "number" or t == "boolean" then
-        out[#out + 1] = tostring(v)
-    else
-        out[#out + 1] = "nil"
-    end
-    return out
-end
-
-function ns.ExportProfile()
-    return "SIGIL1:" .. table.concat(Serialize(ns.P, {}))
-end
-
--- Returns true, or false and the reason
-function ns.ImportProfile(text)
-    local body = text and text:match("^%s*SIGIL1:(.+)$")
-    if not body then return false, L["This is not a Sigil profile."] end
-    local chunk = loadstring("return " .. body)
-    if not chunk then return false, L["The text is damaged."] end
-    setfenv(chunk, {})
-    local ok, data = pcall(chunk)
-    if not ok or type(data) ~= "table" then return false, L["The text is damaged."] end
+function ns.ReplaceProfile(data)
     wipe(ns.P)
     for k, v in pairs(data) do ns.P[k] = v end
     Prepare()
     ns.ResetGradient()
     ns.ApplyAll()
-    return true
 end
 
 -------------------------------------------------------------------------------

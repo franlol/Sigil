@@ -2091,12 +2091,10 @@ end
 -------------------------------------------------------------------------------
 -- Profiles page
 -------------------------------------------------------------------------------
-local function ProfileList(excludeCurrent)
+local function ProfileNames()
     local out = {}
-    for name in pairs(ns.db.profiles) do
-        if not (excludeCurrent and name == ns.profileName) then out[#out + 1] = { name, name } end
-    end
-    table.sort(out, function(a, b) return a[2] < b[2] end)
+    for name in pairs(ns.db.profiles) do out[#out + 1] = name end
+    table.sort(out)
     return out
 end
 
@@ -2106,66 +2104,15 @@ local function ProfilesPage(container)
     holder:SetPoint("TOPLEFT", 0, -34)
     holder:SetPoint("BOTTOMRIGHT")
     local page = UI.Page(holder, 2)
-
-    local card = page:Add(1, UI.Card(page.content, L["This character"], L["Each character uses one profile. Several characters can share it."]))
-    card:Add(UI.Dropdown(card, L["Profile in use"], function() return ProfileList(false) end,
-        function() return ns.profileName end, function(v) ns.UseProfile(v) Changed() end))
-    local newName = { text = "" }
-    card:Add(UI.Input(card, L["New profile"], function() return newName.text end, function(v)
-        v = strtrim(v or "")
-        if v == "" then return end
-        ns.UseProfile(v)
-        newName.text = ""
-        Changed()
-    end, { tip = L["Type a name and press Enter: a new profile with the default settings."] }))
-
-    -- actions, no pick-then-apply: the button lists the other profiles, the
-    -- one picked is confirmed in a dialog (it replaces or removes a lot)
-    card = page:Add(1, UI.Card(page.content, L["Copy and reset"]))
-    local function HasOthers() return #ProfileList(true) > 0 end
-    card:Add(UI.Buttons(card, {
-        { L["Copy from"] .. "...", function(self)
-            UI.Menu(self, ProfileList(true), function(name)
-                UI.Dialog(L["This replaces every setting of the profile in use. Continue?"], L["Copy"], function()
-                    ns.CopyProfile(name)
-                    Changed()
-                end)
-            end)
-        end },
-    }, { enableIf = HasOthers }))
-    card:Add(UI.Buttons(card, {
-        { L["Reset this profile"], function() ns.ResetProfile() Changed() end, "danger", confirm = true },
-    }))
-    card:Add(UI.Buttons(card, {
-        { L["Delete profile"] .. "...", function(self)
-            UI.Menu(self, ProfileList(true), function(name)
-                UI.Dialog(L["Delete the profile \"%s\"?"]:format(name), L["Delete"], function()
-                    ns.DeleteProfile(name)
-                    Changed()
-                end)
-            end)
-        end, "danger" },
-    }, { enableIf = HasOthers }))
-
-    card = page:Add(2, UI.Card(page.content, L["Share"], L["Export this profile as text, or paste one to import it."]))
-    local box = card:Add(UI.CodeBox(card, 200))
-    local status = card:Add(UI.Note(card, ""))
-    card:Add(UI.Buttons(card, {
-        { L["Export"], function()
-            box.edit:SetText(ns.ExportProfile())
-            box.edit:SetFocus()
-            box.edit:HighlightText()
-            status:SetText(L["Copied to the box: press Ctrl+C."])
-            page:Layout()
-        end, "accent" },
-        { L["Import"], function()
-            UI.Dialog(L["This replaces every setting of the profile in use. Continue?"], L["Import"], function()
-                local ok, err = ns.ImportProfile(box.edit:GetText())
-                status:SetText(ok and ("|cff6bd66b" .. L["Profile imported."] .. "|r") or ("|cffff6b61" .. err .. "|r"))
-                Changed()
-            end)
-        end },
-    }))
+    UI.ProfileCards(page, {
+        names = ProfileNames,
+        current = function() return ns.profileName end,
+        use = ns.UseProfile,
+        copy = ns.CopyProfile,
+        reset = ns.ResetProfile,
+        delete = ns.DeleteProfile,
+        share = { tag = "SIGIL1", name = "Sigil", get = function() return ns.P end, set = ns.ReplaceProfile },
+    })
 end
 
 -------------------------------------------------------------------------------

@@ -7,7 +7,6 @@ local _, ns = ...
 
 ns.translations.esES = {
     -- Commands
-    ["This is not a Sigil profile."] = "Esto no es un perfil de Sigil.",
     ["The text is damaged."] = "El texto está dañado.",
 
     -- Options: window
@@ -21,7 +20,7 @@ ns.translations.esES = {
     ["Drag the frames on screen. Lock them again when you finish."] = "Arrastra los marcos por la pantalla. Vuelve a bloquearlos al terminar.",
     ["In combat: frame size, position, visibility, auras and totems change when combat ends."] = "En combate: el tamaño, la posición y la visibilidad del marco, las auras y los tótems cambian al salir de combate.",
     ["Changes are saved and applied at once."] = "Los cambios se guardan y se aplican al momento.",
-    ["Click again to confirm"] = "Pulsa otra vez para confirmar",
+    ["Click again to confirm"] = "Haz clic otra vez para confirmar",
     ["Enabled"] = "Activado",
     ["Reset frame"] = "Restablecer",
     ["Back to the default settings of this frame."] = "Vuelve a la configuración por defecto de este marco.",
@@ -233,7 +232,7 @@ ns.translations.esES = {
     ["This character"] = "Este personaje",
     ["Each character uses one profile. Several characters can share it."] = "Cada personaje usa un perfil. Varios personajes pueden compartirlo.",
     ["Profile in use"] = "Perfil en uso",
-    ["New profile"] = "Perfil nuevo",
+    ["New profile"] = "Nuevo perfil",
     ["Type a name and press Enter: a new profile with the default settings."] = "Escribe un nombre y pulsa Intro: un perfil nuevo con la configuración por defecto.",
     ["Copy and reset"] = "Copiar y restablecer",
     ["Copy from"] = "Copiar de",
@@ -645,4 +644,8 @@ ns.translations.esES = {
     ["Drag"] = "Arrastrar",
     ["Open the options"] = "Abrir las opciones",
     ["Move this button"] = "Mover este botón",
+    -- LibFlatyUI texts
+    ["Press a key"] = "Pulsa una tecla",
+    ["Not bound"] = "Sin asignar",
+    ["This is not a %s profile."] = "Esto no es un perfil de %s.",
 }
