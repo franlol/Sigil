@@ -22,7 +22,6 @@ local UNIT_NAMES = {
 }
 
 -- Page titles have room for the full name (the menu does not)
-local PAGE_TITLES = { targettargettarget = "Target of target of target" }
 
 -------------------------------------------------------------------------------
 -- Helpers
@@ -184,14 +183,6 @@ local function BarCard(page, column, title, getStyle, apply, opts)
             { alpha = true, enableIf = Both(on, function() return (getStyle().border or 1) > 0 end) }))
     end
     return card
-end
-
--- Page title (big white text at the top of a page)
-local function PageTitle(parent, text)
-    local t = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    t:SetPoint("TOPLEFT", 0, -2)
-    t:SetText(text)
-    return t
 end
 
 -- Text look rows, added to a card. opts: auto (size 0 = automatic),
@@ -1835,11 +1826,7 @@ local CLASS_NAMES = {
 local CLASS_ORDER = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
 
 local function ColorsPage(container)
-    PageTitle(container, L["Colors"])
-    local holder = CreateFrame("Frame", nil, container)
-    holder:SetPoint("TOPLEFT", 0, -34)
-    holder:SetPoint("BOTTOMRIGHT")
-    local page = UI.Page(holder, 2)
+    local page = UI.Page(container, 2)
 
     local function ApplyColors()
         ns.ResetGradient()
@@ -1985,8 +1972,6 @@ end
 local unitTabs = {}     -- unit -> its tab bar (to open a tab from outside)
 
 local function UnitPage(container, unit)
-    PageTitle(container, L[PAGE_TITLES[unit] or UNIT_NAMES[unit]])
-
     local tabPages = {}
     -- the unit's settings were replaced as a whole: lists start at their first item
     local function Reload()
@@ -2010,7 +1995,8 @@ local function UnitPage(container, unit)
     end)
     enabled:SetSize(90, 18)
     enabled.OnWidth(90)
-    enabled:SetPoint("RIGHT", reset, "LEFT", -12, 0)
+    -- one row over the tabs: on / off on the left, reset on the right
+    enabled:SetPoint("LEFT", container, "TOPLEFT", 0, -10)
 
     local holder = CreateFrame("Frame", nil, container)
     holder:SetPoint("TOPLEFT", 0, -72)   -- under the tabs (they end at 56), with a gap
@@ -2042,11 +2028,7 @@ end
 -- General page
 -------------------------------------------------------------------------------
 local function GeneralPage(container)
-    PageTitle(container, L["General"])
-    local holder = CreateFrame("Frame", nil, container)
-    holder:SetPoint("TOPLEFT", 0, -34)
-    holder:SetPoint("BOTTOMRIGHT")
-    local page = UI.Page(holder, 2)
+    local page = UI.Page(container, 2)
 
     local card = page:Add(1, UI.Card(page.content, L["Appearance"], L["For every frame."]))
     local g, s = GBind("media", "texture")
@@ -2099,11 +2081,7 @@ local function ProfileNames()
 end
 
 local function ProfilesPage(container)
-    PageTitle(container, L["Profiles"])
-    local holder = CreateFrame("Frame", nil, container)
-    holder:SetPoint("TOPLEFT", 0, -34)
-    holder:SetPoint("BOTTOMRIGHT")
-    local page = UI.Page(holder, 2)
+    local page = UI.Page(container, 2)
     UI.ProfileCards(page, {
         names = ProfileNames,
         current = function() return ns.profileName end,
