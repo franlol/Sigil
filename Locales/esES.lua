@@ -12,6 +12,7 @@ ns.translations.esES = {
     -- Options: window
     ["General"] = "General",
     ["FRAMES"] = "MARCOS",
+    ["SETTINGS"] = "AJUSTES",
     ["Profiles"] = "Perfiles",
     ["Profile:"] = "Perfil:",
     ["Test mode"] = "Modo de prueba",

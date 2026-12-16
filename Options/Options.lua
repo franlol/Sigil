@@ -2127,13 +2127,13 @@ local function Build()
     win:AddHeaderButton(L["Test mode"], function() ns.SetTestMode(not ns.testMode) C_Timer.After(0, Changed) end,
         function() return ns.testMode end, L["Shows every frame with sample data, so you can see how it looks."])
 
-    win:AddNav("general", L["General"], GeneralPage)
     win:AddSection(L["FRAMES"])
     for _, unit in ipairs(UNIT_ORDER) do
         win:AddNav(unit, L[UNIT_NAMES[unit]], function(container) UnitPage(container, unit) end,
             function() return ns.P and U(unit).enabled end)
     end
-    win:AddSection(" ")
+    win:AddSection(L["SETTINGS"])
+    win:AddNav("general", L["General"], GeneralPage)
     win:AddNav("colors", L["Colors"], ColorsPage)
     win:AddNav("profiles", L["Profiles"], ProfilesPage)
 
