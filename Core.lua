@@ -230,11 +230,10 @@ local function DeepCopy(t)
 end
 ns.DeepCopy = DeepCopy
 
--- A character starts with a profile of its own, named after it
+-- A new character uses the "Default" profile
 local function LoadProfiles()
     ns.profiles = LibStub("LibFlatyUI-1.0").Profiles(ns.db, {
-        default = false,
-        -- the key had no surname before
+        -- a character saved under its name without the surname keeps its profile
         formerKey = (UnitName("player") or "?") .. "-" .. (GetRealmName() or "?"),
         complete = Prepare,
         loaded = function(p, name)
