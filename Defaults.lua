@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- Sigil - Default settings (one profile per character by default)
+-- Sigil - Default settings
 --
 -- Each unit has its size, position, portrait, bars, texts, auras, icons...
 -- A text is a piece of Lua: it receives the frame's unit in `unit` and
@@ -413,7 +413,7 @@ ns.DEFAULTS = {
     smooth = true,  -- smooth bar filling (only if the client has it)
     sounds = { target = true },   -- the game sounds when you pick or lose a target
     media = {
-        texture = "Interface\\Buttons\\WHITE8X8",
+        texture = LibStub("LibFlatyUI-1.0").Media("statusbar", "Flaty: Smooth"),
         font = "Fonts\\FRIZQT__.TTF",
         outline = "OUTLINE",
     },
